@@ -1,3 +1,4 @@
+
 import { client } from "@/sanity/lib/client";
 import { Suspense } from "react";
 import InteractiveHero from "@/components/interactive-hero";
@@ -9,7 +10,10 @@ import SkillsSection from "@/components/skills-section";
 import ContactSection from "@/components/contact-section";
 import EducationSection from "@/components/education-section";
 import AchievementSection from "@/components/achievement-section";
+import { ArrowUpRight } from "lucide-react";
+import { ScrollProgress, ScrollReveal } from "@/components/scroll-effects";
 import ExperienceSection from "@/components/experience-section";
+import ParticleBackground from "@/components/particle-background";
 interface Profile {
   name?: string;
   headline?: string;
@@ -46,7 +50,6 @@ interface Experience {
   responsibilities?: string[];
   technologies?: string[];
 }
-
 
 interface Education {
   _id: string;
@@ -102,14 +105,6 @@ const query = `{
   }
 }`;
 
-function formatDate(date?: string) {
-  if (!date) return "";
-  return new Date(`${date}T00:00:00`).toLocaleDateString("en-IN", {
-    month: "short",
-    year: "numeric",
-  });
-}
-
 function SectionHeading({
   eyebrow,
   title,
@@ -125,10 +120,11 @@ function SectionHeading({
   );
 }
 
-async function PortfolioContent()  {
+async function PortfolioContent() {
   const data = await client.fetch<PortfolioData>(query);
 
   const profile = data.profile;
+
   const groupedSkills = (data.skills ?? []).reduce<
     Record<string, Skill[]>
   >((groups, skill) => {
@@ -142,87 +138,167 @@ async function PortfolioContent()  {
   );
 
   return (
-    <main>
-    <SiteNavigation name={profile?.name || "Shivam Sharma"} />
+    <>
+      <ScrollProgress />
+      <ParticleBackground />
 
-    <InteractiveHero
-  name={profile?.name || "Shivam Sharma"}
-  headline={profile?.headline || "Software Engineer"}
-  bio={
-    profile?.bio ||
-    "I build software solutions with a focus on clean code, problem solving and scalable applications."
-  }
-  location={profile?.location}
-/>
+      <main>
+      
+        <SiteNavigation name={profile?.name || "Shivam Sharma"} />
 
-<section id="about" className="section about-section">
-  <SectionHeading eyebrow="01 / INTRODUCTION" title="About me" />
+        <InteractiveHero
+          name={profile?.name || "Shivam Sharma"}
+          headline={profile?.headline || "Software Engineer"}
+          bio={profile?.bio || "Building practical software solutions."}
+          location={profile?.location}
+          email={profile?.email}
+          resumeUrl={profile?.resumeUrl}
+          socialLinks={profile?.socialLinks}
+        />
 
-  <AboutSection
-    bio={
-      profile?.bio ||
-      "I am a Software Engineer interested in building practical software solutions, solving engineering problems, and developing scalable applications."
-    }
-    location={profile?.location}
-    role={profile?.headline || "Software Engineer"}
-  />
-</section>
+        <ScrollReveal>
+          <section id="about" className="section about-section">
+            <SectionHeading
+              eyebrow="01 / INTRODUCTION"
+              title="About me"
+            />
 
-<section id="experience" className="section experience-section">
-  <SectionHeading eyebrow="02 / CAREER" title="Experience" />
+            <AboutSection
+              bio={
+                profile?.bio ||
+                "I am a Software Engineer interested in building practical software solutions, solving engineering problems, and developing scalable applications."
+              }
+              location={profile?.location}
+              role={profile?.headline || "Software Engineer"}
+            />
+          </section>
+        </ScrollReveal>
 
-  <ExperienceSection experiences={data.experiences ?? []} />
-</section>
+        <ScrollReveal>
+          <section
+            id="experience"
+            className="section experience-section"
+          >
+            <SectionHeading
+              eyebrow="02 / CAREER"
+              title="Experience"
+            />
 
-      <section id="projects" className="section">
-  <SectionHeading
-    eyebrow="03 / SELECTED WORK"
-    title="Projects & engineering"
-  />
+            <ExperienceSection
+              experiences={data.experiences ?? []}
+            />
+          </section>
+        </ScrollReveal>
 
-  <p className="projects-intro">
-    A selection of engineering projects focused on building
-    practical, scalable software solutions.
-  </p>
+        <ScrollReveal>
+          <section id="projects" className="section">
+            <SectionHeading
+              eyebrow="03 / SELECTED WORK"
+              title="Projects & engineering"
+            />
 
-  <ProjectShowcase
-    projects={
-      featuredProjects.length
-        ? featuredProjects
-        : data.projects ?? []
-    }
-  />
-</section>
-<section id="skills" className="section skills-section">
-  <SectionHeading eyebrow="04 / TECHNOLOGIES" title="Technical skills" />
+            <p className="projects-intro">
+              A selection of engineering projects focused on building
+              practical, scalable software solutions.
+            </p>
 
-  <SkillsSection groupedSkills={groupedSkills} />
-</section>
+            <ProjectShowcase
+              projects={
+                featuredProjects.length
+                  ? featuredProjects
+                  : data.projects ?? []
+              }
+            />
+          </section>
+        </ScrollReveal>
 
-<section id="education" className="section education-section">
-  <EducationSection education={data.education ?? []} />
-</section>
+        <ScrollReveal>
+          <section id="skills" className="section skills-section">
+            <SectionHeading
+              eyebrow="04 / TECHNOLOGIES"
+              title="Technical skills"
+            />
 
-<section id="achievements" className="section achievement-section">
-  <SectionHeading
-    eyebrow="06 / RECOGNITION"
-    title="Achievements"
-  />
+            <SkillsSection groupedSkills={groupedSkills} />
+          </section>
+        </ScrollReveal>
 
-  <AchievementSection achievements={data.achievements ?? []} />
-</section>
+        <ScrollReveal>
+          <section
+            id="education"
+            className="section education-section"
+          >
+            <EducationSection
+              education={data.education ?? []}
+            />
+          </section>
+        </ScrollReveal>
 
-<ContactSection
-  email={profile?.email}
-  resumeUrl={profile?.resumeUrl}
-  socialLinks={profile?.socialLinks}
-/>
+        <ScrollReveal>
+          <section
+            id="achievements"
+            className="section achievement-section"
+          >
+            <SectionHeading
+              eyebrow="06 / RECOGNITION"
+              title="Achievements"
+            />
 
-      <footer className="footer">
-        <span>© {new Date().getFullYear()} {profile?.name || "Shivam Sharma"}</span>
-        <span>Designed & built by a budding engineer</span>
-      </footer>
-    </main>
+            <AchievementSection
+              achievements={data.achievements ?? []}
+            />
+          </section>
+        </ScrollReveal>
+
+        <ScrollReveal>
+          <ContactSection
+            email={profile?.email}
+            resumeUrl={profile?.resumeUrl}
+            socialLinks={profile?.socialLinks}
+          />
+        </ScrollReveal>
+
+        <footer className="site-footer">
+          <div className="footer-main">
+            <a href="#home" className="footer-brand">
+              <span className="footer-brand-mark">S.</span>
+              <span>Shivam Sharma</span>
+            </a>
+
+            <p className="footer-statement">
+              Building meaningful software.
+              <span>
+                {" "}Solving real problems. Growing through engineering.
+              </span>
+            </p>
+
+            <a href="#home" className="footer-back-top">
+              Back to top <ArrowUpRight size={15} />
+            </a>
+          </div>
+
+          <div className="footer-bottom">
+            <span>
+              © {new Date().getFullYear()} Shivam Sharma
+            </span>
+
+            <span className="footer-build-note">
+              Designed & engineered with purpose.
+            </span>
+
+            <a
+              href={
+                profile?.email
+                  ? `mailto:${profile.email}`
+                  : "mailto:svshivamsharma100@gmail.com"
+              }
+            >
+              Get in touch
+            </a>
+          </div>
+        </footer>
+      </main>
+    </>
   );
 }
 
@@ -230,13 +306,39 @@ export default function Home() {
   return (
     <Suspense
       fallback={
-        <main className="min-h-screen bg-[#080d18] text-white flex items-center justify-center">
-          <div className="text-center">
-            <div className="animate-pulse text-blue-400 text-lg">
-              Loading portfolio...
+        <main className="min-h-screen bg-[#080d18] text-white flex items-center justify-center px-6">
+          <div className="w-full max-w-xl text-center">
+            <div className="mb-8 flex items-center justify-center gap-3">
+              <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-blue-400/30 bg-blue-400/10 text-lg font-bold text-blue-400">
+                S.
+              </span>
+
+              <span className="text-sm tracking-[0.2em] text-slate-300 uppercase">
+                Shivam Sharma
+              </span>
             </div>
-            <p className="text-slate-400 text-sm mt-3">
-              Fetching the latest content
+
+            <p className="mb-4 text-xs tracking-[0.3em] text-blue-400 uppercase">
+              Software Engineering · Problem Solving · Innovation
+            </p>
+
+            <h1 className="text-3xl font-light leading-relaxed tracking-tight sm:text-5xl">
+              Turning complex problems
+              <span className="block font-semibold text-blue-400">
+                into thoughtful software.
+              </span>
+            </h1>
+
+            <p className="mt-5 text-sm text-slate-400">
+              Something interesting is taking shape. Stay curious.
+            </p>
+
+            <div className="mx-auto mt-10 h-0.5 w-40 overflow-hidden rounded-full bg-slate-800">
+              <div className="h-full w-1/2 animate-pulse rounded-full bg-blue-400" />
+            </div>
+
+            <p className="mt-4 text-[10px] tracking-[0.25em] text-slate-500 uppercase">
+              Preparing the experience
             </p>
           </div>
         </main>

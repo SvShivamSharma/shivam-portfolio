@@ -4,24 +4,27 @@
 import { useMemo, useState, type FormEvent } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
-  ArrowDown,
-  ArrowUpRight,
-  Braces,
-  Code2,
-  Database,
-  Globe2,
-  Layers3,
-  Server,
-  Terminal,
-  X,
-} from "lucide-react";
+    ArrowDown,
+    ArrowUpRight,
+    Download,
+    Globe2,
+    Mail,
+    Terminal,
+    X,
+  } from "lucide-react";
 
-interface InteractiveHeroProps {
-  name: string;
-  headline: string;
-  bio: string;
-  location?: string;
-}
+  interface InteractiveHeroProps {
+    name: string;
+    headline: string;
+    bio: string;
+    location?: string;
+    email?: string;
+    resumeUrl?: string;
+    socialLinks?: {
+      platform?: string;
+      url?: string;
+    }[];
+  }
 
 type Command = {
   input: string;
@@ -77,133 +80,136 @@ const commandResponses: Record<string, string[]> = {
   ],
 };
 
-function NetworkVisual() {
-  const reduceMotion = useReducedMotion();
+// function NetworkVisual() {
+//   const reduceMotion = useReducedMotion();
 
-  const nodes = useMemo(
-    () => [
-      { x: 180, y: 40, label: "UI", icon: "code" },
-      { x: 65, y: 115, label: "API", icon: "server" },
-      { x: 295, y: 115, label: "DB", icon: "database" },
-      { x: 180, y: 195, label: "CORE", icon: "layers" },
-      { x: 65, y: 275, label: "WEB", icon: "globe" },
-      { x: 295, y: 275, label: "SYS", icon: "braces" },
-    ],
-    []
-  );
+//   const nodes = useMemo(
+//     () => [
+//       { x: 180, y: 40, label: "UI", icon: "code" },
+//       { x: 65, y: 115, label: "API", icon: "server" },
+//       { x: 295, y: 115, label: "DB", icon: "database" },
+//       { x: 180, y: 195, label: "CORE", icon: "layers" },
+//       { x: 65, y: 275, label: "WEB", icon: "globe" },
+//       { x: 295, y: 275, label: "SYS", icon: "braces" },
+//     ],
+//     []
+//   );
 
-  const edges = [
-    [0, 1], [0, 2], [1, 3], [2, 3], [3, 4], [3, 5], [1, 4], [2, 5],
-  ];
+//   const edges = [
+//     [0, 1], [0, 2], [1, 3], [2, 3], [3, 4], [3, 5], [1, 4], [2, 5],
+//   ];
 
-  return (
-    <div className="network-visual" aria-label="Animated software architecture network">
-      <div className="network-glow" />
-      <div className="network-topline">
-        <span><i /> SYSTEM ARCHITECTURE</span>
-        <span>LIVE VISUALIZATION</span>
-      </div>
+// //   return (
+// //     <div className="network-visual" aria-label="Animated software architecture network">
+// //       <div className="network-glow" />
+// //       {/* <div className="network-topline">
+// //         <span><i /> SYSTEM ARCHITECTURE</span>
+// //         <span>LIVE VISUALIZATION</span>
+// //       </div> */}
 
-      <svg viewBox="0 0 360 320" role="img" aria-label="Connected software engineering nodes">
-        <defs>
-          <linearGradient id="networkLine" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#60a5fa" stopOpacity=".15" />
-            <stop offset="50%" stopColor="#60a5fa" stopOpacity=".85" />
-            <stop offset="100%" stopColor="#22d3ee" stopOpacity=".2" />
-          </linearGradient>
-          <filter id="networkGlow">
-            <feGaussianBlur stdDeviation="3" result="blur" />
-            <feMerge>
-              <feMergeNode in="blur" />
-              <feMergeNode in="SourceGraphic" />
-            </feMerge>
-          </filter>
-        </defs>
+// //       {/* <svg viewBox="0 0 360 320" role="img" aria-label="Connected software engineering nodes">
+// //         <defs>
+// //           <linearGradient id="networkLine" x1="0" y1="0" x2="1" y2="1">
+// //             <stop offset="0%" stopColor="#60a5fa" stopOpacity=".15" />
+// //             <stop offset="50%" stopColor="#60a5fa" stopOpacity=".85" />
+// //             <stop offset="100%" stopColor="#22d3ee" stopOpacity=".2" />
+// //           </linearGradient>
+// //           <filter id="networkGlow">
+// //             <feGaussianBlur stdDeviation="3" result="blur" />
+// //             <feMerge>
+// //               <feMergeNode in="blur" />
+// //               <feMergeNode in="SourceGraphic" />
+// //             </feMerge>
+// //           </filter>
+// //         </defs>
 
-        {edges.map(([from, to], index) => (
-          <g key={`${from}-${to}`}>
-            <line
-              x1={nodes[from].x}
-              y1={nodes[from].y}
-              x2={nodes[to].x}
-              y2={nodes[to].y}
-              stroke="url(#networkLine)"
-              strokeWidth="1.4"
-              strokeDasharray="5 6"
-            />
-            {!reduceMotion && (
-              <motion.circle
-                r="3"
-                fill="#67e8f9"
-                filter="url(#networkGlow)"
-                animate={{
-                  cx: [nodes[from].x, nodes[to].x],
-                  cy: [nodes[from].y, nodes[to].y],
-                }}
-                transition={{
-                  duration: 2.4 + index * 0.25,
-                  repeat: Infinity,
-                  repeatType: "loop",
-                  ease: "linear",
-                  delay: index * 0.3,
-                }}
-              />
-            )}
-          </g>
-        ))}
+// //         {edges.map(([from, to], index) => (
+// //           <g key={`${from}-${to}`}>
+// //             <line
+// //               x1={nodes[from].x}
+// //               y1={nodes[from].y}
+// //               x2={nodes[to].x}
+// //               y2={nodes[to].y}
+// //               stroke="url(#networkLine)"
+// //               strokeWidth="1.4"
+// //               strokeDasharray="5 6"
+// //             />
+// //             {!reduceMotion && (
+// //               <motion.circle
+// //                 r="3"
+// //                 fill="#67e8f9"
+// //                 filter="url(#networkGlow)"
+// //                 animate={{
+// //                   cx: [nodes[from].x, nodes[to].x],
+// //                   cy: [nodes[from].y, nodes[to].y],
+// //                 }}
+// //                 transition={{
+// //                   duration: 2.4 + index * 0.25,
+// //                   repeat: Infinity,
+// //                   repeatType: "loop",
+// //                   ease: "linear",
+// //                   delay: index * 0.3,
+// //                 }}
+// //               />
+// //             )}
+// //           </g>
+// //         ))}
 
-        {nodes.map((node, index) => (
-          <motion.g
-            key={node.label}
-            initial={reduceMotion ? false : { opacity: 0, scale: 0.7 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ delay: index * 0.12, duration: 0.45 }}
-          >
-            <circle
-              cx={node.x}
-              cy={node.y}
-              r="23"
-              fill="#10233d"
-              stroke="#60a5fa"
-              strokeOpacity=".65"
-              strokeWidth="1.2"
-            />
-            <circle
-              cx={node.x}
-              cy={node.y}
-              r="17"
-              fill="#173456"
-              opacity=".8"
-            />
-            <text
-              x={node.x}
-              y={node.y + 4}
-              textAnchor="middle"
-              fill="#dbeafe"
-              fontSize="10"
-              fontWeight="700"
-            >
-              {node.label}
-            </text>
-          </motion.g>
-        ))}
-      </svg>
+// //         {nodes.map((node, index) => (
+// //           <motion.g
+// //             key={node.label}
+// //             initial={reduceMotion ? false : { opacity: 0, scale: 0.7 }}
+// //             animate={{ opacity: 1, scale: 1 }}
+// //             transition={{ delay: index * 0.12, duration: 0.45 }}
+// //           >
+// //             <circle
+// //               cx={node.x}
+// //               cy={node.y}
+// //               r="23"
+// //               fill="#10233d"
+// //               stroke="#60a5fa"
+// //               strokeOpacity=".65"
+// //               strokeWidth="1.2"
+// //             />
+// //             <circle
+// //               cx={node.x}
+// //               cy={node.y}
+// //               r="17"
+// //               fill="#173456"
+// //               opacity=".8"
+// //             />
+// //             <text
+// //               x={node.x}
+// //               y={node.y + 4}
+// //               textAnchor="middle"
+// //               fill="#dbeafe"
+// //               fontSize="10"
+// //               fontWeight="700"
+// //             >
+// //               {node.label}
+// //             </text>
+// //           </motion.g>
+// //         ))}
+// //       </svg> */}
 
-      <div className="network-legend">
-        <span><i className="legend-blue" /> Frontend</span>
-        <span><i className="legend-cyan" /> APIs & services</span>
-        <span><i className="legend-purple" /> Data layer</span>
-      </div>
-    </div>
-  );
-}
+// //       <div className="network-legend">
+// //         <span><i className="legend-blue" /> Frontend</span>
+// //         <span><i className="legend-cyan" /> APIs & services</span>
+// //         <span><i className="legend-purple" /> Data layer</span>
+// //       </div>
+// //     </div>
+// //   );
+// }
 
 export default function InteractiveHero({
-  name,
-  headline,
-  bio,
-  location,
-}: InteractiveHeroProps) {
+    name,
+    headline,
+    bio,
+    location,
+    email,
+    resumeUrl,
+    socialLinks = [],
+  }: InteractiveHeroProps) {
   const reduceMotion = useReducedMotion();
   const [input, setInput] = useState("");
   const [history, setHistory] = useState<Command[]>([
@@ -305,18 +311,55 @@ export default function InteractiveHero({
         </motion.p>
 
         <motion.div
-          className="hero-actions"
-          initial={reduceMotion ? false : { opacity: 0, y: 15 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.4 }}
-        >
-          <a href="#projects" className="button button-primary">
-            Explore my work <ArrowUpRight size={16} />
-          </a>
-          <a href="#contact" className="button button-secondary">
-            Let's connect
-          </a>
-        </motion.div>
+  className="hero-actions"
+  initial={reduceMotion ? false : { opacity: 0, y: 15 }}
+  animate={{ opacity: 1, y: 0 }}
+  transition={{ delay: 0.4 }}
+>
+  <a href="#projects" className="button button-primary">
+    Explore my work <ArrowUpRight size={16} />
+  </a>
+
+  <a href="#contact" className="button button-secondary">
+    Let's connect
+  </a>
+
+  {resumeUrl && (
+    <a
+      href={resumeUrl}
+      target="_blank"
+      rel="noreferrer"
+      className="button button-secondary hero-resume-button"
+    >
+      Download resume <Download size={16} />
+    </a>
+  )}
+</motion.div>
+
+<div className="hero-contact-details">
+  {email && (
+    <a href={`mailto:${email}`} className="hero-contact-link">
+      <Mail size={16} />
+      <span>{email}</span>
+    </a>
+  )}
+
+  {socialLinks
+    .filter((link) => link.url && /^https?:\/\//i.test(link.url))
+    .map((link, index) => (
+      <a
+        key={`${link.platform}-${index}`}
+        href={link.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="hero-contact-link"
+      >
+        <Globe2 size={16} />
+        <span>{link.platform}</span>
+        <ArrowUpRight size={12} />
+      </a>
+    ))}
+</div>
 
         <div className="hero-meta">
           {location && <span>⌖ {location}</span>}
@@ -337,7 +380,7 @@ export default function InteractiveHero({
         animate={{ opacity: 1, x: 0 }}
         transition={{ delay: 0.3, duration: 0.7 }}
       >
-        <NetworkVisual />
+        {/* <NetworkVisual /> */}
 
         <div className="terminal-window">
           <div className="terminal-titlebar">
@@ -398,10 +441,16 @@ export default function InteractiveHero({
         </div>
       </motion.div>
 
-      <a className="hero-scroll-cue" href="#about" aria-label="Scroll to About">
-        <span>SCROLL TO EXPLORE</span>
-        <ArrowDown size={15} />
-      </a>
+      <a
+  className="hero-scroll-cue"
+  href="#about"
+  aria-label="Scroll down to explore the portfolio"
+>
+  <span>DISCOVER WHAT I BUILD</span>
+  <span className="hero-scroll-arrow">
+    <ArrowDown size={17} />
+  </span>
+</a>
     </section>
   );
 }
