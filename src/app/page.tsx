@@ -1,7 +1,15 @@
 import { client } from "@/sanity/lib/client";
 import { Suspense } from "react";
+import InteractiveHero from "@/components/interactive-hero";
 import ProjectShowcase from "@/components/project-showcase";
 import SiteNavigation from "@/components/site-navigation";
+import AboutSection from "@/components/about-section";
+import type { Skill } from "@/types/portfolio";
+import SkillsSection from "@/components/skills-section";
+import ContactSection from "@/components/contact-section";
+import EducationSection from "@/components/education-section";
+import AchievementSection from "@/components/achievement-section";
+import ExperienceSection from "@/components/experience-section";
 interface Profile {
   name?: string;
   headline?: string;
@@ -39,11 +47,6 @@ interface Experience {
   technologies?: string[];
 }
 
-interface Skill {
-  _id: string;
-  name?: string;
-  category?: string;
-}
 
 interface Education {
   _id: string;
@@ -142,111 +145,34 @@ async function PortfolioContent()  {
     <main>
     <SiteNavigation name={profile?.name || "Shivam Sharma"} />
 
-      <section className="hero">
-        <div className="hero-content">
-          <div className="availability">
-            <span className="status-dot" />
-            SOFTWARE ENGINEER
-          </div>
+    <InteractiveHero
+  name={profile?.name || "Shivam Sharma"}
+  headline={profile?.headline || "Software Engineer"}
+  bio={
+    profile?.bio ||
+    "I build software solutions with a focus on clean code, problem solving and scalable applications."
+  }
+  location={profile?.location}
+/>
 
-          <p className="hero-intro">Hello, I'm</p>
-          <h1>{profile?.name || "Shivam Sharma"}<span>.</span></h1>
-          <h2>{profile?.headline || "Software Engineer"}</h2>
+<section id="about" className="section about-section">
+  <SectionHeading eyebrow="01 / INTRODUCTION" title="About me" />
 
-          <p className="hero-description">
-            {profile?.bio ||
-              "I build software solutions with a focus on clean code, problem solving and scalable applications."}
-          </p>
+  <AboutSection
+    bio={
+      profile?.bio ||
+      "I am a Software Engineer interested in building practical software solutions, solving engineering problems, and developing scalable applications."
+    }
+    location={profile?.location}
+    role={profile?.headline || "Software Engineer"}
+  />
+</section>
 
-          <div className="hero-actions">
-            <a href="#projects" className="button button-primary">
-              Explore my work ↗
-            </a>
-            <a href="#contact" className="button button-secondary">
-              Get in touch
-            </a>
-          </div>
+<section id="experience" className="section experience-section">
+  <SectionHeading eyebrow="02 / CAREER" title="Experience" />
 
-          
-<div className="hero-meta">
-  {profile?.location && <span>⌖ {profile.location}</span>}
-  <span>Building · Learning · Improving</span>
-</div>
-
-{/* Achievement statistics */}
-<div className="hero-stats">
-  <div>
-    <strong>200+</strong>
-    <span>LeetCode problems</span>
-  </div>
-  <div>
-    <strong>300+</strong>
-    <span>GFG problems</span>
-  </div>
-  <div>
-    <strong>10+</strong>
-    <span>Feature enhancements</span>
-  </div>
-  <div>
-    <strong>20+</strong>
-    <span>Issues resolved</span>
-  </div>
-</div>
-
-</div>
-
-
-        <div className="hero-decoration" aria-hidden="true">
-          <div className="orbit orbit-one" />
-          <div className="orbit orbit-two" />
-          <div className="orbit-core">{"</>"}</div>
-          <span className="orbit-label">ENGINEERING</span>
-        </div>
-      </section>
-
-      <section id="about" className="section about-section">
-        <SectionHeading eyebrow="01 / INTRODUCTION" title="About me" />
-        <div className="about-content">
-          <p>{profile?.bio || "Welcome to my portfolio."}</p>
-          <div className="about-facts">
-            <div><span>Location</span><strong>{profile?.location || "India"}</strong></div>
-            <div><span>Role</span><strong>Software Engineer</strong></div>
-            <div><span>Focus</span><strong>Software Development</strong></div>
-          </div>
-        </div>
-      </section>
-
-      <section id="experience" className="section">
-        <SectionHeading eyebrow="02 / CAREER" title="Experience" />
-        <div className="timeline">
-          {(data.experiences ?? []).map((item) => (
-            <article className="timeline-card" key={item._id}>
-              <div className="timeline-date">
-                {formatDate(item.startDate)} —{" "}
-                {item.current ? "Present" : formatDate(item.endDate)}
-              </div>
-              <div>
-                <h3>{item.role}</h3>
-                <h4>{item.company}</h4>
-                {item.location && <span className="muted">{item.location}</span>}
-                {item.description && <p>{item.description}</p>}
-                {item.responsibilities?.length ? (
-                  <ul className="contribution-list">
-                    {item.responsibilities.map((point, index) => (
-                      <li key={index}>{point}</li>
-                    ))}
-                  </ul>
-                ) : null}
-                <div className="tags">
-                  {item.technologies?.map((tech) => (
-                    <span key={tech}>{tech}</span>
-                  ))}
-                </div>
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
+  <ExperienceSection experiences={data.experiences ?? []} />
+</section>
 
       <section id="projects" className="section">
   <SectionHeading
@@ -267,92 +193,34 @@ async function PortfolioContent()  {
     }
   />
 </section>
+<section id="skills" className="section skills-section">
+  <SectionHeading eyebrow="04 / TECHNOLOGIES" title="Technical skills" />
 
-      <section id="skills" className="section">
-        <SectionHeading eyebrow="04 / TECHNOLOGIES" title="Technical skills" />
-        <div className="skills-grid">
-          {Object.entries(groupedSkills).map(([category, skills]) => (
-            <div className="skill-card" key={category}>
-              <h3>{category}</h3>
-              <div className="tags">
-                {skills.map((skill) => (
-                  <span key={skill._id}>{skill.name}</span>
-                ))}
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
+  <SkillsSection groupedSkills={groupedSkills} />
+</section>
 
-      <section id="education" className="section">
-        <SectionHeading eyebrow="05 / BACKGROUND" title="Education" />
-        <div className="education-grid">
-          {(data.education ?? []).map((item) => (
-            <article className="education-card" key={item._id}>
-              <span className="muted">
-                {item.startYear} — {item.endYear}
-              </span>
-              <h3>{item.qualification}</h3>
-              <p>{item.specialization}</p>
-              <strong>{item.institution}</strong>
-              <span className="score">{item.score}</span>
-            </article>
-          ))}
-        </div>
-      </section>
+<section id="education" className="section education-section">
+  <EducationSection education={data.education ?? []} />
+</section>
 
-      <section className="section">
-        <SectionHeading eyebrow="06 / RECOGNITION" title="Achievements" />
-        <div className="achievement-list">
-          {(data.achievements ?? []).map((item) => (
-            <article className="achievement-card" key={item._id}>
-              <div>
-                <h3>{item.title}</h3>
-                <span className="muted">{item.organization}</span>
-                <p>{item.description}</p>
-              </div>
-              <div className="achievement-date">
-                {formatDate(item.date)}
-                {item.url && (
-                  <a href={item.url} target="_blank" rel="noreferrer">
-                    View credential ↗
-                  </a>
-                )}
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
+<section id="achievements" className="section achievement-section">
+  <SectionHeading
+    eyebrow="06 / RECOGNITION"
+    title="Achievements"
+  />
 
-      <section id="contact" className="contact-section">
-        <span className="eyebrow">07 / CONTACT</span>
-        <h2>Let's build something<br />meaningful together.</h2>
-        <p>
-          Have an opportunity or an interesting project in mind?
-          I'd be happy to connect.
-        </p>
-        {profile?.email && (
-          <a className="button button-primary" href={`mailto:${profile.email}`}>
-            Say hello ↗
-          </a>
-        )}
-        {profile?.resumeUrl && (
-          <a className="resume-link" href={profile.resumeUrl} target="_blank" rel="noreferrer">
-            View resume ↗
-          </a>
-        )}
-        <div className="social-links">
-          {profile?.socialLinks?.map((social, index) => (
-            <a key={index} href={social.url} target="_blank" rel="noreferrer">
-              {social.platform} ↗
-            </a>
-          ))}
-        </div>
-      </section>
+  <AchievementSection achievements={data.achievements ?? []} />
+</section>
+
+<ContactSection
+  email={profile?.email}
+  resumeUrl={profile?.resumeUrl}
+  socialLinks={profile?.socialLinks}
+/>
 
       <footer className="footer">
         <span>© {new Date().getFullYear()} {profile?.name || "Shivam Sharma"}</span>
-        <span>Designed & built with Next.js and Sanity</span>
+        <span>Designed & built by a budding engineer</span>
       </footer>
     </main>
   );
